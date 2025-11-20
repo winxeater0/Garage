@@ -1,24 +1,38 @@
-version: '3.8'
+version: "3.9"
+
 services:
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+  postgres:
+    image: postgres:16
+    container_name: garage_postgres
     environment:
-      SA_PASSWORD: "Your_password123"
-      ACCEPT_EULA: "Y"
+      POSTGRES_USER: garage
+      POSTGRES_PASSWORD: garage123
+      POSTGRES_DB: garage_db
     ports:
-      - "1433:1433"
+      - "5432:5432"
     volumes:
-      - sqlserverdata:/var/opt/mssql
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - garage_net
+
   api:
     build:
       context: .
       dockerfile: Dockerfile
-    depends_on:
-      - sqlserver
+    container_name: garage_api
     environment:
-      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=GarageDb;User Id=sa;Password=Your_password123;
-      - Jwt__Key=supersecret_local_dev_key_change_me
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=garage_db;Username=garage;Password=garage123
+    depends_on:
+      - postgres
     ports:
-      - "5000:80"
+      - "5000:8080"
+    networks:
+      - garage_net
+
+networks:
+  garage_net:
+    driver: bridge
+
 volumes:
-  sqlserverdata:
+  postgres_data:

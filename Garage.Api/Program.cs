@@ -22,12 +22,11 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Configuration
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? "Server=sqlserver;Database=GarageDb;User Id=sa;Password=Your_password123;";
+        builder.Configuration
+        .AddEnvironmentVariables();
 
-        builder.Services.AddDbContext<GarageDbContext>(opt =>
-            opt.UseSqlServer(connectionString));
+        builder.Services.AddDbContext<GarageDbContext>(options =>
+            options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
         {
